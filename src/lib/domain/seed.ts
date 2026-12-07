@@ -4,37 +4,36 @@ import type { Action, AutoRule, LedgerState, Tariff } from "./types";
 // 12/03 입항 → 12/09 반출 = 6일 - 무료 3일 = 유료 3일 × 2대 × 8,000 = 48,000)
 const TARIFF: Tariff = { thc: { "20": 120_000, "40": 190_000 }, doc: 50_000, whf: 8_000, ccf: 30_000, stgPerDay: 8_000, detPerDay: 10_000 };
 
-// 데모 시작 상태 (prototype.html 샘플과 같은 숫자).
-// 수익증권 질권은 이미 설정된 상태로 시작한다 (scripts/seed 역할).
+// 데모 시작 상태.
+// 여신기관 한도는 이미 승인된 상태로 시작한다 (scripts/seed 역할). 승인 한도 6,000만 원, 인정비율 100%.
 export function seedState(): LedgerState {
   return {
     version: 1,
     now: "2026-11-26T00:00:00.000Z", // 11/26 09:00 KST
     config: {
-      ltvBps: { STABLE: 8000, SECURITY: 6000 }, // USDC는 환율 변동을 감안해 낮게
+      ltvBps: { STABLE: 9000, SECURITY: 10000 },
       feeBps: 50,
       bufferBps: 12000,
       aprBps: 1200,
       termDays: 10,
       graceDays: 3,
-      usdcKrw: 1_500, // 37,500 USDC × 1,500 × 80% = 45,000,000원 (prototype 샘플과 같은 한도)
     },
     shippers: [
       {
         id: "hanbit",
         name: "(주)한빛정밀",
         bizNo: "214-86-37521",
-        walletStable: 60_000, // USDC
+        walletStable: 80_000_000,
         walletKrw: 5_000_000,
         stableLocked: 0,
         attestations: [
           {
             id: "att-1",
             kind: "SECURITY",
-            label: "부동산 수익증권",
-            attester: "증권사",
-            account: "****-12-3381",
-            value: 100_000_000,
+            label: "물류비 한도대출",
+            attester: "여신기관",
+            account: "LN-2611-3381",
+            value: 60_000_000,
             pledged: true,
             expiresAt: "2027-11-25T15:00:00.000Z",
           },
@@ -103,7 +102,7 @@ export function seedState(): LedgerState {
         seq: 1,
         at: "2026-11-26T00:00:00.000Z",
         lane: "inst",
-        text: "증권사가 수익증권 평가액·질권 증명 서명 (초기화 스크립트)",
+        text: "여신기관이 승인 한도 6,000만 원 서명 (초기화 스크립트)",
         ix: "attest_collateral",
       },
     ],
@@ -149,7 +148,7 @@ export const CONSIGNEES = [
 
 // 시나리오 점프: 발표 중 원하는 장면으로 바로 이동 (처음부터 순서대로 다시 실행)
 const S0: Action[] = [{ type: "reset" }];
-const S1: Action[] = [...S0, { type: "lock_stable", amount: 37_500 }, { type: "set_auto_rule", rule: DEFAULT_RULE }];
+const S1: Action[] = [...S0, { type: "lock_stable", amount: 50_000_000 }, { type: "set_auto_rule", rule: DEFAULT_RULE }];
 const S2: Action[] = [...S1, { type: "set_time", at: "2026-11-28T05:02:00.000Z" }];
 const S3: Action[] = [...S2, { type: "set_time", at: "2026-12-02T21:12:00.000Z" }, { type: "attest_arrival", vessel: "HAEUN PIONEER" }];
 const S4: Action[] = [...S3, { type: "set_time", at: "2026-12-09T00:40:00.000Z" }, { type: "mark_released", doId: "DO-2612-00042" }];
@@ -162,8 +161,8 @@ const S6: Action[] = [...S5, { type: "set_time", at: "2026-12-13T01:00:00.000Z" 
 const S7: Action[] = [...S5, { type: "set_time", at: "2026-12-17T01:00:00.000Z" }];
 
 export const SCENARIOS: { label: string; desc: string; actions: Action[] }[] = [
-  { label: "처음", desc: "질권 증명만 있는 상태", actions: S0 },
-  { label: "설정 완료", desc: "스테이블코인 잠금 + 규칙", actions: S1 },
+  { label: "처음", desc: "여신기관 한도만 승인된 상태", actions: S0 },
+  { label: "설정 완료", desc: "원화 스테이블코인 락업(2단계) + 규칙", actions: S1 },
   { label: "청구 직후", desc: "11/28 자동 청구·예약", actions: S2 },
   { label: "입항 직후", desc: "12/03 지급 + D/O", actions: S3 },
   { label: "반출 직후", desc: "12/09 게이트 반출", actions: S4 },

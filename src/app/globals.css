@@ -1,17 +1,18 @@
-/* 팔레트 A. Harbor Navy (docs/palette.html). 밝은 테마 전용.
-   규칙: 브랜드 네이비 = 주 버튼·진행 완료, 포인트 오렌지 = 입항·지급+D/O 순간과 지금 할 일에만.
-   모든 글자색은 배경 대비 4.5:1 이상. */
+/* D&D Pass 팔레트 (발표 덱과 같음). 밝은 테마 전용.
+   네이비 #0E1B2B = 주 버튼·진행 완료, 앰버 #FFC560 = 입항·지급+D/O 순간과 지금 할 일에만, 틸 #0B6B63 = 체인 위 자산.
+   앰버는 배경으로만 쓰고 그 위 글자는 네이비. 앰버 계열 글자는 --accent-ink(#8A5A00). 모든 글자색은 배경 대비 4.5:1 이상. */
 :root {
-  --bg: #f6f8fa; --paper: #ffffff; --ink: #0e1b2b; --muted: #5b6b7d; --line: #dde3ea; --fill: #eef2f6; --fill2: #e3e9ef;
-  --brand: #13315c; --brand-soft: #e7edf5; --brand-ink: #0e1b2b;
-  --accent: #c7461a; --accent-ink: #b23e16; --accent-soft: #fceee7; --accent-ring: rgba(199, 70, 26, 0.32);
-  --hero-bg: #0e1b2b; --hero-sub: #c9d6e8; --hero-em: #ff8a5b; --hero-line: #2c3e55;
-  --r-shipper: #2f54d6; --r-shipper-soft: #e8edfc;
-  --r-carrier: #0e7c70; --r-carrier-soft: #e3f3f0;
+  --bg: #f4f1ea; --paper: #fbfaf6; --ink: #0e1b2b; --muted: #4a5568; --line: #ddd7ca; --fill: #edeae2; --fill2: #e3ded3;
+  --brand: #0e1b2b; --brand-soft: #e6e8ec; --brand-ink: #0e1b2b;
+  --accent: #ffc560; --accent-on: #0e1b2b; --accent-ink: #8a5a00; --accent-soft: #fff1d6; --accent-ring: rgba(255, 197, 96, 0.5);
+  --hero-bg: #0e1b2b; --hero-sub: #b8c2cf; --hero-em: #ffc560; --hero-line: #2a3a50;
+  --r-shipper: #b93c0a; --r-shipper-soft: #fdebe2;
+  --r-carrier: #2f54d6; --r-carrier-soft: #e8edfc;
   --r-gate: #7a4bc2; --r-gate-soft: #f1ebfa;
-  --r-oracle: #c7461a; --r-oracle-soft: #fceee7;
-  --ok: #1f7a3a; --ok-soft: #e6f4ea; --warn: #8a5a00; --warn-soft: #fdf3dc; --crit: #b42318; --crit-soft: #fdecea;
-  --info: #2f54d6; --info-soft: #e8edfc; --chain: #0e7c70; --chain-soft: #e3f3f0;
+  --r-oracle: #8a5a00; --r-oracle-soft: #fff1d6;
+  --ok: #1f7a3a; --ok-soft: #e4f2e6; --warn: #8a5a00; --warn-soft: #fbefd5; --crit: #b42318; --crit-soft: #fbe9e6;
+  --info: #2f54d6; --info-soft: #e8edfc; --chain: #0b6b63; --chain-soft: #ddefec;
+  --display: var(--font-display), var(--font-sans), sans-serif;
   --sans: var(--font-sans), -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   --mono: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
   --radius: 12px;
@@ -32,9 +33,8 @@ input, select { font: inherit; color: inherit; }
 .num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
 .muted { color: var(--muted); }
 .small { font-size: 12px; }
-.logo { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; font-size: 15.5px; letter-spacing: -0.02em; }
-.logo s { display: block; width: 22px; height: 22px; border-radius: 7px; background: var(--brand); position: relative; }
-.logo s::after { content: ""; position: absolute; right: 4px; bottom: 4px; width: 7px; height: 7px; border-radius: 2px; background: var(--hero-em); }
+.logo { display: inline-flex; align-items: center; gap: 8px; font-family: var(--display); font-weight: 700; font-size: 17px; letter-spacing: -0.02em; }
+.logo svg { display: block; width: 17px; height: 20px; flex: none; }
 
 /* role badges */
 .who { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: 12px; padding: 3px 10px 3px 8px; border-radius: 999px; background: var(--who-soft); color: var(--who); white-space: nowrap; }
@@ -48,9 +48,9 @@ input, select { font: inherit; color: inherit; }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 14px; border-radius: 9px; border: 1px solid var(--line); font-weight: 700; font-size: 13px; background: var(--paper); color: var(--ink); white-space: nowrap; transition: background 0.15s, border-color 0.15s; }
 .btn:hover { border-color: var(--muted); }
 .btn.pri { background: var(--brand); border-color: var(--brand); color: #fff; }
-.btn.pri:hover { background: #0e2747; }
-.btn.acc { background: var(--accent); border-color: var(--accent); color: #fff; }
-.btn.acc:hover { background: var(--accent-ink); }
+.btn.pri:hover { background: #17283d; }
+.btn.acc { background: var(--accent); border-color: var(--accent); color: var(--accent-on); }
+.btn.acc:hover { background: #ffb73a; }
 .btn.ghost { background: transparent; }
 .btn.sm { padding: 4px 10px; font-size: 12px; border-radius: 7px; }
 .btn.lg { padding: 11px 20px; font-size: 14px; }
@@ -144,7 +144,7 @@ button.item { width: 100%; text-align: left; font-size: 13px; color: var(--ink);
 .tl-br { grid-row: 1; grid-column: 3/5; border: 2px solid var(--line); border-bottom: 0; border-radius: 8px 8px 0 0; height: 24px; margin: 0 16px; display: flex; justify-content: center; }
 .tl-br span { background: var(--fill2); color: var(--muted); font-size: 11px; font-weight: 700; padding: 1px 9px; border-radius: 999px; transform: translateY(-11px); height: max-content; }
 .tl-br.on { border-color: var(--accent); }
-.tl-br.on span { background: var(--accent); color: #fff; }
+.tl-br.on span { background: var(--accent); color: var(--accent-on); }
 .tl-st { grid-row: 2; display: flex; flex-direction: column; align-items: center; gap: 5px; text-align: center; position: relative; padding: 0 4px; }
 .tl-st::before { content: ""; position: absolute; top: 10px; left: 0; right: 0; height: 2px; background: var(--line); }
 .tl-st:first-of-type::before { left: 50%; }
@@ -153,7 +153,7 @@ button.item { width: 100%; text-align: left; font-size: 13px; color: var(--ink);
 .tl-st.hot::before { background: var(--accent); }
 .tl-dot { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line); background: var(--paper); display: grid; place-items: center; font: 600 10.5px var(--mono); color: var(--muted); position: relative; z-index: 1; }
 .tl-st.done .tl-dot { background: var(--brand); border-color: var(--brand); color: #fff; }
-.tl-st.hot .tl-dot { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 0 0 5px var(--accent-soft); }
+.tl-st.hot .tl-dot { background: var(--accent); border-color: var(--accent); color: var(--accent-on); box-shadow: 0 0 0 5px var(--accent-soft); }
 .tl-st b { font-size: 12.5px; }
 .tl-st small { font-family: var(--mono); font-size: 10.5px; color: var(--muted); }
 .tl-st.hot b, .tl-st.hot small { color: var(--accent-ink); }
@@ -176,6 +176,8 @@ button.item { width: 100%; text-align: left; font-size: 13px; color: var(--ink);
 .lane { font: 600 10.5px var(--mono); padding: 1px 5px; border-radius: 4px; text-align: center; white-space: nowrap; }
 .l-wallet { background: var(--r-shipper-soft); color: var(--r-shipper); }
 .l-prog { background: var(--chain-soft); color: var(--chain); }
+.l-chain { background: var(--chain-soft); color: var(--chain); }
+.ix-tx { font-family: var(--mono); font-size: 11px; color: var(--chain); text-decoration: underline; text-underline-offset: 2px; }
 .l-srv { background: var(--fill2); color: #3e4c5b; }
 .l-oracle { background: var(--r-oracle-soft); color: var(--accent-ink); }
 .l-idx { background: var(--info-soft); color: var(--info); }
@@ -184,12 +186,11 @@ button.item { width: 100%; text-align: left; font-size: 13px; color: var(--ink);
 
 /* ---------- landing ---------- */
 .lnav { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 28px; padding: 0 max(24px, calc((100% - 1160px) / 2)); height: 64px; background: rgba(14, 27, 43, 0.92); backdrop-filter: blur(10px); color: #fff; }
-.lnav .logo s { background: #fff; }
 .lnav .links { display: flex; gap: 22px; }
 .lnav .links a { color: var(--hero-sub); font-weight: 500; font-size: 14px; }
 .lnav .links a:hover { color: #fff; }
 .btn.on-dark { background: var(--hero-em); border-color: var(--hero-em); color: var(--ink); }
-.btn.on-dark:hover { background: #ff9d73; }
+.btn.on-dark:hover { background: #ffb73a; }
 .btn.ghost-dark { background: transparent; border-color: var(--hero-line); color: #fff; }
 .btn.ghost-dark:hover { border-color: var(--hero-sub); }
 
@@ -203,7 +204,7 @@ button.item { width: 100%; text-align: left; font-size: 13px; color: var(--ink);
 .lhero .ctas .btn { padding: 13px 22px; font-size: 15px; border-radius: 10px; }
 
 /* 히어로 오른쪽: 입항 순간 카드 */
-.hcard { position: relative; z-index: 1; background: #fff; color: var(--ink); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35); }
+.hcard { position: relative; z-index: 1; background: var(--paper); color: var(--ink); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35); }
 .hcard .top { display: flex; justify-content: space-between; align-items: center; }
 .hcard .ev { display: grid; grid-template-columns: 54px 1fr auto; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 10px; background: var(--fill); font-size: 13px; }
 .hcard .ev.hot { background: var(--accent-soft); outline: 1.5px solid var(--accent); }
@@ -225,7 +226,7 @@ button.item { width: 100%; text-align: left; font-size: 13px; color: var(--ink);
 .lcard p { color: var(--muted); font-size: 14px; }
 .lcard .n { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; font: 700 13px var(--mono); background: var(--brand-soft); color: var(--brand); }
 .lcard.hot { border-color: var(--accent); background: var(--accent-soft); }
-.lcard.hot .n { background: var(--accent); color: #fff; }
+.lcard.hot .n { background: var(--accent); color: var(--accent-on); }
 .lcard ul { margin: 4px 0 0; padding-left: 18px; color: var(--muted); font-size: 14px; display: flex; flex-direction: column; gap: 4px; }
 .lcard .go { margin-top: auto; padding-top: 8px; font-weight: 700; font-size: 14px; color: var(--who); }
 .lcard.role { border-top: 3px solid var(--who); }
@@ -326,3 +327,10 @@ button.item { width: 100%; text-align: left; font-size: 13px; color: var(--ink);
 .scene small { font-size: 11.5px; color: var(--muted); line-height: 1.35; }
 .source .ops { font-size: 12px; color: var(--muted); background: var(--fill); border-radius: 6px; padding: 6px 10px; }
 @media (max-width: 1100px) { .scenes { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* 토큰 칩: 티커 없는 원화 스테이블코인 */
+.token { display: inline-flex; align-items: center; gap: 10px; }
+.token b { display: block; font-size: 15px; }
+.token small { display: block; color: var(--muted); font-size: 12px; }
+.token-ico { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; flex: none;
+  background: var(--chain); color: #fff; font-weight: 800; font-size: 16px; box-shadow: inset 0 0 0 3px rgba(255,255,255,.25); }

@@ -1,0 +1,2663 @@
+{
+  "address": "DABmZLwFz58vxPSruSj1DDLjuMJzTPMbFCkWcgiD2bRC",
+  "metadata": {
+    "name": "ddpass",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "D&D Pass: 입항 순간 부대비용 지급 + D/O 발급"
+  },
+  "instructions": [
+    {
+      "name": "add_charge",
+      "docs": [
+        "반출 뒤 추가 청구 (반납 지연료 등). 규칙 통과 시 즉시 지급, 아니면 화주 승인 대기."
+      ],
+      "discriminator": [
+        28,
+        127,
+        17,
+        169,
+        250,
+        224,
+        189,
+        102
+      ],
+      "accounts": [
+        {
+          "name": "carrier_authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "carrier",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  97,
+                  114,
+                  114,
+                  105,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "carrier_authority"
+              }
+            ]
+          }
+        },
+        {
+          "name": "shipper",
+          "writable": true
+        },
+        {
+          "name": "parent"
+        },
+        {
+          "name": "invoice",
+          "writable": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "seq",
+          "type": "u8"
+        },
+        {
+          "name": "items",
+          "type": {
+            "vec": {
+              "defined": {
+                "name": "ChargeItem"
+              }
+            }
+          }
+        },
+        {
+          "name": "reason_hash",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "approve_invoice",
+      "discriminator": [
+        99,
+        251,
+        216,
+        24,
+        154,
+        185,
+        131,
+        126
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "shipper",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  104,
+                  105,
+                  112,
+                  112,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "authority"
+              }
+            ]
+          }
+        },
+        {
+          "name": "carrier",
+          "writable": true
+        },
+        {
+          "name": "invoice",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "attest_arrival",
+      "docs": [
+        "입항 오라클이 본선 입항 사실만 서명 (PORT-MIS 조회 결과)."
+      ],
+      "discriminator": [
+        248,
+        178,
+        218,
+        104,
+        117,
+        247,
+        6,
+        191
+      ],
+      "accounts": [
+        {
+          "name": "oracle",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "arrival",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  114,
+                  114
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "vessel"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "vessel",
+          "type": {
+            "array": [
+              "u8",
+              16
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "attest_collateral",
+      "docs": [
+        "여신기관이 승인 한도·유효 여부를 서명해 올림 (value = 승인 한도, pledged = 한도 유효. 인정비율은 Config, 기본 100%)."
+      ],
+      "discriminator": [
+        116,
+        236,
+        7,
+        141,
+        170,
+        29,
+        173,
+        74
+      ],
+      "accounts": [
+        {
+          "name": "attester",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "shipper",
+          "writable": true
+        },
+        {
+          "name": "attestation",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  116,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "shipper"
+              },
+              {
+                "kind": "account",
+                "path": "attester"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "value",
+          "type": "u64"
+        },
+        {
+          "name": "pledged",
+          "type": "bool"
+        },
+        {
+          "name": "expires_at",
+          "type": "i64"
+        },
+        {
+          "name": "ref_hash",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "deposit_liquidity",
+      "docs": [
+        "유동성 공급: 공급자 토큰 → 풀 금고, 풀 가치 대비 지분 발행."
+      ],
+      "discriminator": [
+        245,
+        99,
+        59,
+        25,
+        151,
+        71,
+        233,
+        249
+      ],
+      "accounts": [
+        {
+          "name": "provider",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "pool_vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "provider_ata",
+          "writable": true
+        },
+        {
+          "name": "position",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  108,
+                  112
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "provider"
+              }
+            ]
+          }
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "finalize_invoice",
+      "docs": [
+        "선사가 반출 뒤 최종 금액 확정 (보관료 등 추가 항목). 남은 예약은 해제."
+      ],
+      "discriminator": [
+        15,
+        105,
+        55,
+        115,
+        248,
+        9,
+        63,
+        174
+      ],
+      "accounts": [
+        {
+          "name": "carrier_authority",
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "carrier",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  97,
+                  114,
+                  114,
+                  105,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "carrier_authority"
+              }
+            ]
+          }
+        },
+        {
+          "name": "shipper",
+          "writable": true
+        },
+        {
+          "name": "invoice",
+          "writable": true
+        },
+        {
+          "name": "pool_vault",
+          "writable": true,
+          "optional": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "carrier_ata",
+          "writable": true,
+          "optional": true
+        },
+        {
+          "name": "fee_ata",
+          "writable": true,
+          "optional": true
+        },
+        {
+          "name": "token_program",
+          "optional": true,
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      ],
+      "args": [
+        {
+          "name": "extra",
+          "type": {
+            "vec": {
+              "defined": {
+                "name": "ChargeItem"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "init_config",
+      "discriminator": [
+        23,
+        235,
+        115,
+        232,
+        168,
+        96,
+        1,
+        231
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "krw_mint"
+        },
+        {
+          "name": "pool_vault",
+          "docs": [
+            "유동성 풀 금고 (3단계). 권한 = Config PDA, 자금은 공급자 지분"
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "p",
+          "type": {
+            "defined": {
+              "name": "ConfigParams"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "init_shipper",
+      "discriminator": [
+        60,
+        163,
+        164,
+        171,
+        244,
+        115,
+        186,
+        199
+      ],
+      "accounts": [
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "authority",
+          "signer": true
+        },
+        {
+          "name": "shipper",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  104,
+                  105,
+                  112,
+                  112,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "authority"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "biz_hash",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "issue_invoice",
+      "docs": [
+        "입항 N일 전 선사 시스템 키가 서명 (적하목록 + 요율표로 계산한 항목)."
+      ],
+      "discriminator": [
+        159,
+        194,
+        249,
+        111,
+        13,
+        163,
+        231,
+        132
+      ],
+      "accounts": [
+        {
+          "name": "carrier_authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "carrier",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  97,
+                  114,
+                  114,
+                  105,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "carrier_authority"
+              }
+            ]
+          }
+        },
+        {
+          "name": "shipper",
+          "writable": true
+        },
+        {
+          "name": "invoice",
+          "writable": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "a",
+          "type": {
+            "defined": {
+              "name": "IssueArgs"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "lock_stable",
+      "docs": [
+        "2단계: 원화 스테이블코인을 프로그램 금고에 잠금. 금고 권한은 Config PDA뿐."
+      ],
+      "discriminator": [
+        155,
+        116,
+        182,
+        4,
+        71,
+        9,
+        77,
+        217
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "shipper",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  104,
+                  105,
+                  112,
+                  112,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "authority"
+              }
+            ]
+          }
+        },
+        {
+          "name": "krw_mint"
+        },
+        {
+          "name": "shipper_ata",
+          "writable": true
+        },
+        {
+          "name": "lock_vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  108,
+                  111,
+                  99,
+                  107
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "shipper"
+              }
+            ]
+          }
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "mark_overdue",
+      "docs": [
+        "누구나 호출 (크랭크): 만기 경과 → 연체. 연체 중에는 자동 승인과 해제가 멈춤."
+      ],
+      "discriminator": [
+        178,
+        135,
+        117,
+        229,
+        133,
+        152,
+        175,
+        27
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "invoice",
+          "writable": true
+        },
+        {
+          "name": "shipper",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "mark_released",
+      "docs": [
+        "게이트: D/O 1회 사용 처리 (반출)."
+      ],
+      "discriminator": [
+        1,
+        160,
+        22,
+        31,
+        1,
+        98,
+        35,
+        241
+      ],
+      "accounts": [
+        {
+          "name": "gate",
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "delivery_order",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  111
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "invoice"
+              }
+            ]
+          }
+        },
+        {
+          "name": "invoice",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "pay_and_issue_do",
+      "docs": [
+        "원자적: 지급(기록 또는 이체) + 수수료 + 대출 생성 + D/O 발급.",
+        "RECORD 모드는 여신기관 서명이 지급 확인. TRANSFER 모드는 금고에서 실제로 이체."
+      ],
+      "discriminator": [
+        212,
+        45,
+        72,
+        5,
+        133,
+        197,
+        59,
+        27
+      ],
+      "accounts": [
+        {
+          "name": "executor",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "invoice",
+          "writable": true
+        },
+        {
+          "name": "shipper",
+          "writable": true
+        },
+        {
+          "name": "carrier",
+          "writable": true
+        },
+        {
+          "name": "arrival",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  114,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "invoice.vessel",
+                "account": "Invoice"
+              }
+            ]
+          }
+        },
+        {
+          "name": "delivery_order",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  111
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "invoice"
+              }
+            ]
+          }
+        },
+        {
+          "name": "pool_vault",
+          "writable": true,
+          "optional": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "carrier_ata",
+          "writable": true,
+          "optional": true
+        },
+        {
+          "name": "fee_ata",
+          "writable": true,
+          "optional": true
+        },
+        {
+          "name": "token_program",
+          "optional": true,
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "pay_ref",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "pdf_hash",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "register_carrier",
+      "discriminator": [
+        86,
+        10,
+        21,
+        137,
+        52,
+        90,
+        241,
+        244
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "carrier_authority"
+        },
+        {
+          "name": "carrier",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  97,
+                  114,
+                  114,
+                  105,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "carrier_authority"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "free_days",
+          "type": "u8"
+        },
+        {
+          "name": "stg_per_day",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "reject_invoice",
+      "discriminator": [
+        10,
+        33,
+        176,
+        200,
+        217,
+        237,
+        166,
+        217
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "shipper",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  104,
+                  105,
+                  112,
+                  112,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "authority"
+              }
+            ]
+          }
+        },
+        {
+          "name": "carrier",
+          "writable": true
+        },
+        {
+          "name": "invoice",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "repay",
+      "discriminator": [
+        234,
+        103,
+        67,
+        82,
+        208,
+        234,
+        219,
+        166
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "shipper",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  104,
+                  105,
+                  112,
+                  112,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "authority"
+              }
+            ]
+          }
+        },
+        {
+          "name": "invoice",
+          "writable": true
+        },
+        {
+          "name": "shipper_ata",
+          "writable": true,
+          "optional": true
+        },
+        {
+          "name": "pool_vault",
+          "writable": true,
+          "optional": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "token_program",
+          "optional": true,
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "set_auto_rule",
+      "discriminator": [
+        213,
+        206,
+        167,
+        171,
+        115,
+        240,
+        5,
+        182
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "signer": true
+        },
+        {
+          "name": "shipper",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  104,
+                  105,
+                  112,
+                  112,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "authority"
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "rule",
+          "type": {
+            "defined": {
+              "name": "AutoRuleArgs"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "set_params",
+      "docs": [
+        "단계·정산 모드·데모 시계 (관리자)."
+      ],
+      "discriminator": [
+        27,
+        234,
+        178,
+        52,
+        147,
+        2,
+        187,
+        141
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "phase",
+          "type": "u8"
+        },
+        {
+          "name": "settle_mode",
+          "type": "u8"
+        },
+        {
+          "name": "time_offset",
+          "type": "i64"
+        }
+      ]
+    },
+    {
+      "name": "unlock_stable",
+      "discriminator": [
+        108,
+        124,
+        168,
+        168,
+        130,
+        192,
+        138,
+        103
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "shipper",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  104,
+                  105,
+                  112,
+                  112,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "authority"
+              }
+            ]
+          }
+        },
+        {
+          "name": "shipper_ata",
+          "writable": true
+        },
+        {
+          "name": "lock_vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  108,
+                  111,
+                  99,
+                  107
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "shipper"
+              }
+            ]
+          }
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "withdraw_liquidity",
+      "docs": [
+        "유동성 회수. 빌려준 돈이 돌아오기 전에는 금고 잔액까지만."
+      ],
+      "discriminator": [
+        149,
+        158,
+        33,
+        185,
+        47,
+        243,
+        253,
+        31
+      ],
+      "accounts": [
+        {
+          "name": "provider",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "pool_vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "provider_ata",
+          "writable": true
+        },
+        {
+          "name": "position",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  108,
+                  112
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "provider"
+              }
+            ]
+          }
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "shares",
+          "type": "u64"
+        }
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "Attestation",
+      "discriminator": [
+        152,
+        125,
+        183,
+        86,
+        36,
+        146,
+        121,
+        73
+      ]
+    },
+    {
+      "name": "Carrier",
+      "discriminator": [
+        72,
+        94,
+        40,
+        25,
+        61,
+        150,
+        81,
+        118
+      ]
+    },
+    {
+      "name": "Config",
+      "discriminator": [
+        155,
+        12,
+        170,
+        224,
+        30,
+        250,
+        204,
+        130
+      ]
+    },
+    {
+      "name": "DeliveryOrder",
+      "discriminator": [
+        230,
+        80,
+        43,
+        21,
+        183,
+        62,
+        140,
+        249
+      ]
+    },
+    {
+      "name": "Invoice",
+      "discriminator": [
+        51,
+        194,
+        250,
+        114,
+        6,
+        104,
+        18,
+        164
+      ]
+    },
+    {
+      "name": "LpPosition",
+      "discriminator": [
+        105,
+        241,
+        37,
+        200,
+        224,
+        2,
+        252,
+        90
+      ]
+    },
+    {
+      "name": "Shipper",
+      "discriminator": [
+        230,
+        221,
+        253,
+        121,
+        168,
+        240,
+        82,
+        72
+      ]
+    },
+    {
+      "name": "VesselArrival",
+      "discriminator": [
+        209,
+        190,
+        89,
+        162,
+        13,
+        139,
+        228,
+        177
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "Unauthorized",
+      "msg": "권한 없는 서명자"
+    },
+    {
+      "code": 6001,
+      "name": "BadParam",
+      "msg": "잘못된 값"
+    },
+    {
+      "code": 6002,
+      "name": "PhaseNotEnabled",
+      "msg": "이 단계에서 쓸 수 없는 기능"
+    },
+    {
+      "code": 6003,
+      "name": "BadStatus",
+      "msg": "상태가 맞지 않음"
+    },
+    {
+      "code": 6004,
+      "name": "LimitTooLow",
+      "msg": "가용 한도 부족"
+    },
+    {
+      "code": 6005,
+      "name": "Overdue",
+      "msg": "연체 중"
+    },
+    {
+      "code": 6006,
+      "name": "NoRule",
+      "msg": "자동승인 규칙 없음"
+    },
+    {
+      "code": 6007,
+      "name": "CarrierNotAllowed",
+      "msg": "등록되지 않은 선사"
+    },
+    {
+      "code": 6008,
+      "name": "ItemNotAllowed",
+      "msg": "허용되지 않은 항목"
+    },
+    {
+      "code": 6009,
+      "name": "OverCap",
+      "msg": "건당 상한 초과"
+    },
+    {
+      "code": 6010,
+      "name": "AlreadyReleased",
+      "msg": "이미 반출된 D/O"
+    },
+    {
+      "code": 6011,
+      "name": "NotDue",
+      "msg": "만기 전"
+    },
+    {
+      "code": 6012,
+      "name": "TooManyDraws",
+      "msg": "지급 횟수 초과"
+    },
+    {
+      "code": 6013,
+      "name": "MissingAccounts",
+      "msg": "TRANSFER 모드에 필요한 토큰 계정이 없음"
+    },
+    {
+      "code": 6014,
+      "name": "Overflow",
+      "msg": "숫자 넘침"
+    },
+    {
+      "code": 6015,
+      "name": "PoolIlliquid",
+      "msg": "풀 금고 잔액 부족 (빌려준 돈이 아직 안 돌아옴)"
+    }
+  ],
+  "types": [
+    {
+      "name": "Attestation",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "shipper",
+            "type": "pubkey"
+          },
+          {
+            "name": "attester",
+            "type": "pubkey"
+          },
+          {
+            "name": "value",
+            "type": "u64"
+          },
+          {
+            "name": "pledged",
+            "type": "bool"
+          },
+          {
+            "name": "expires_at",
+            "type": "i64"
+          },
+          {
+            "name": "ref_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "AutoRuleArgs",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "carriers",
+            "type": {
+              "vec": "pubkey"
+            }
+          },
+          {
+            "name": "items",
+            "type": "u8"
+          },
+          {
+            "name": "per_invoice_cap",
+            "type": "u64"
+          },
+          {
+            "name": "buffer_bps",
+            "type": "u16"
+          },
+          {
+            "name": "reject_overflow",
+            "type": "bool"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Carrier",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "free_days",
+            "type": "u8"
+          },
+          {
+            "name": "stg_per_day",
+            "type": "u64"
+          },
+          {
+            "name": "received",
+            "type": "u64"
+          },
+          {
+            "name": "fees_paid",
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ChargeItem",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "code",
+            "type": "u8"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Config",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "admin",
+            "type": "pubkey"
+          },
+          {
+            "name": "lender",
+            "type": "pubkey"
+          },
+          {
+            "name": "attester",
+            "type": "pubkey"
+          },
+          {
+            "name": "oracle",
+            "type": "pubkey"
+          },
+          {
+            "name": "gate",
+            "type": "pubkey"
+          },
+          {
+            "name": "fee_wallet",
+            "type": "pubkey"
+          },
+          {
+            "name": "krw_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "phase",
+            "type": "u8"
+          },
+          {
+            "name": "settle_mode",
+            "type": "u8"
+          },
+          {
+            "name": "ltv_stable_bps",
+            "type": "u16"
+          },
+          {
+            "name": "ltv_security_bps",
+            "type": "u16"
+          },
+          {
+            "name": "fee_bps",
+            "type": "u16"
+          },
+          {
+            "name": "buffer_bps",
+            "type": "u16"
+          },
+          {
+            "name": "apr_bps",
+            "type": "u16"
+          },
+          {
+            "name": "term_days",
+            "type": "u16"
+          },
+          {
+            "name": "time_offset",
+            "type": "i64"
+          },
+          {
+            "name": "do_seq",
+            "type": "u32"
+          },
+          {
+            "name": "pool_shares",
+            "docs": [
+              "유동성 풀 지분 총량"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "pool_lent",
+            "docs": [
+              "풀이 빌려주고 아직 돌려받지 못한 원금 (풀 가치 = 금고 잔액 + 이 값)"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ConfigParams",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "lender",
+            "type": "pubkey"
+          },
+          {
+            "name": "attester",
+            "type": "pubkey"
+          },
+          {
+            "name": "oracle",
+            "type": "pubkey"
+          },
+          {
+            "name": "gate",
+            "type": "pubkey"
+          },
+          {
+            "name": "fee_wallet",
+            "type": "pubkey"
+          },
+          {
+            "name": "phase",
+            "type": "u8"
+          },
+          {
+            "name": "settle_mode",
+            "type": "u8"
+          },
+          {
+            "name": "ltv_stable_bps",
+            "type": "u16"
+          },
+          {
+            "name": "ltv_security_bps",
+            "type": "u16"
+          },
+          {
+            "name": "fee_bps",
+            "type": "u16"
+          },
+          {
+            "name": "buffer_bps",
+            "type": "u16"
+          },
+          {
+            "name": "apr_bps",
+            "type": "u16"
+          },
+          {
+            "name": "term_days",
+            "type": "u16"
+          },
+          {
+            "name": "time_offset",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "DeliveryOrder",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "invoice",
+            "type": "pubkey"
+          },
+          {
+            "name": "holder",
+            "type": "pubkey"
+          },
+          {
+            "name": "carrier",
+            "type": "pubkey"
+          },
+          {
+            "name": "do_no",
+            "type": "u32"
+          },
+          {
+            "name": "issued_at",
+            "type": "i64"
+          },
+          {
+            "name": "released_at",
+            "type": "i64"
+          },
+          {
+            "name": "status",
+            "docs": [
+              "0 = ISSUED, 1 = RELEASED"
+            ],
+            "type": "u8"
+          },
+          {
+            "name": "pdf_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Draw",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "at",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Invoice",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "shipper",
+            "type": "pubkey"
+          },
+          {
+            "name": "carrier",
+            "type": "pubkey"
+          },
+          {
+            "name": "parent",
+            "type": "pubkey"
+          },
+          {
+            "name": "bl",
+            "type": {
+              "array": [
+                "u8",
+                16
+              ]
+            }
+          },
+          {
+            "name": "vessel",
+            "type": {
+              "array": [
+                "u8",
+                16
+              ]
+            }
+          },
+          {
+            "name": "kind",
+            "type": "u8"
+          },
+          {
+            "name": "seq",
+            "type": "u8"
+          },
+          {
+            "name": "status",
+            "type": "u8"
+          },
+          {
+            "name": "auto_approved",
+            "type": "bool"
+          },
+          {
+            "name": "containers",
+            "type": "u8"
+          },
+          {
+            "name": "items",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "ChargeItem"
+                  }
+                },
+                6
+              ]
+            }
+          },
+          {
+            "name": "n_items",
+            "type": "u8"
+          },
+          {
+            "name": "extra",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "ChargeItem"
+                  }
+                },
+                3
+              ]
+            }
+          },
+          {
+            "name": "n_extra",
+            "type": "u8"
+          },
+          {
+            "name": "estimate",
+            "type": "u64"
+          },
+          {
+            "name": "reserved",
+            "type": "u64"
+          },
+          {
+            "name": "released_reserve",
+            "type": "u64"
+          },
+          {
+            "name": "buffer_bps",
+            "type": "u16"
+          },
+          {
+            "name": "eta",
+            "type": "i64"
+          },
+          {
+            "name": "issued_at",
+            "type": "i64"
+          },
+          {
+            "name": "arrived_at",
+            "type": "i64"
+          },
+          {
+            "name": "released_at",
+            "type": "i64"
+          },
+          {
+            "name": "settled_at",
+            "type": "i64"
+          },
+          {
+            "name": "due_at",
+            "type": "i64"
+          },
+          {
+            "name": "repaid_at",
+            "type": "i64"
+          },
+          {
+            "name": "draws",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "Draw"
+                  }
+                },
+                4
+              ]
+            }
+          },
+          {
+            "name": "n_draws",
+            "type": "u8"
+          },
+          {
+            "name": "fee_total",
+            "type": "u64"
+          },
+          {
+            "name": "repaid",
+            "type": "u64"
+          },
+          {
+            "name": "interest",
+            "type": "u64"
+          },
+          {
+            "name": "pay_ref",
+            "docs": [
+              "RECORD: 여신기관 지급 참조번호 해시 · ADJ: 사유 해시"
+            ],
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "pooled",
+            "docs": [
+              "3단계: 유동성 풀 자금으로 지급됨 (확정·상환도 풀로 정산)"
+            ],
+            "type": "bool"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "IssueArgs",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "bl",
+            "type": {
+              "array": [
+                "u8",
+                16
+              ]
+            }
+          },
+          {
+            "name": "vessel",
+            "type": {
+              "array": [
+                "u8",
+                16
+              ]
+            }
+          },
+          {
+            "name": "eta",
+            "type": "i64"
+          },
+          {
+            "name": "containers",
+            "type": "u8"
+          },
+          {
+            "name": "items",
+            "type": {
+              "vec": {
+                "defined": {
+                  "name": "ChargeItem"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "LpPosition",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "provider",
+            "type": "pubkey"
+          },
+          {
+            "name": "shares",
+            "type": "u64"
+          },
+          {
+            "name": "deposited",
+            "type": "u64"
+          },
+          {
+            "name": "withdrawn",
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Shipper",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "biz_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "security_value",
+            "docs": [
+              "여신기관 승인 한도 × 인정비율 (승인 서명 때 계산, 기본 100%)"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "stable_locked",
+            "type": "u64"
+          },
+          {
+            "name": "reserved",
+            "type": "u64"
+          },
+          {
+            "name": "outstanding",
+            "type": "u64"
+          },
+          {
+            "name": "overdue",
+            "type": "u16"
+          },
+          {
+            "name": "rule_set",
+            "type": "bool"
+          },
+          {
+            "name": "rule_carriers",
+            "type": {
+              "array": [
+                "pubkey",
+                4
+              ]
+            }
+          },
+          {
+            "name": "rule_n",
+            "type": "u8"
+          },
+          {
+            "name": "rule_items",
+            "type": "u8"
+          },
+          {
+            "name": "rule_cap",
+            "type": "u64"
+          },
+          {
+            "name": "rule_buffer_bps",
+            "type": "u16"
+          },
+          {
+            "name": "rule_reject",
+            "type": "bool"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "VesselArrival",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "vessel",
+            "type": {
+              "array": [
+                "u8",
+                16
+              ]
+            }
+          },
+          {
+            "name": "arrived_at",
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    }
+  ]
+}

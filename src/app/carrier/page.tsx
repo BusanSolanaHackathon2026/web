@@ -8,7 +8,7 @@ import { invoiceTotal } from "@/lib/domain/engine";
 import { useLedger } from "@/lib/client/ledger";
 import { kst, won } from "@/lib/labels";
 
-// S5 선사 대시보드
+// 선사 대시보드
 export default function CarrierDashboard() {
   const { state } = useLedger();
   const router = useRouter();

@@ -11,7 +11,7 @@ import { AdjustmentList } from "@/components/carrier";
 import { useLedger } from "@/lib/client/ledger";
 import { kst, won } from "@/lib/labels";
 
-// S4 B/L 타임라인 + D/O
+// B/L 타임라인 + D/O
 export default function ShipmentPage() {
   const { bl } = useParams<{ bl: string }>();
   const { state } = useLedger();

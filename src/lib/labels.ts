@@ -1,15 +1,16 @@
 import type { InvoiceStatus } from "@/lib/domain/types";
 
-// 결정 대기 항목(DECISIONS 12장)에 따라 바뀔 수 있는 표기를 한곳에 모은다.
-// W-1 여신 주체가 정해지면 LENDER만 바꾸면 된다.
-export const SERVICE = "[서비스명]";
-export const LENDER = "여신기관"; // 후보: "증권사" (W-1 a)
-export const ATTESTER = "증권사";
+// 화면 곳곳에 쓰는 서비스 표기를 한곳에 모은다.
+export const SERVICE = "D&D Pass";
+export const TAGLINE = "입항하는 순간, 바로 반출.";
+export const LENDER = "여신기관"; // 한도 제공 · 지급 실행
 
 const KST = 9 * 3_600_000;
 
 export const won = (n: number) => n.toLocaleString("ko-KR");
-export const usdc = (n: number) => n.toLocaleString("en-US");
+// 원화 스테이블코인은 아직 발행된 것이 없어 이름·티커가 없다. 가짜 티커를 만들지 않고 이름만 쓴다.
+// 발행사·티커가 정해지면 여기만 바꾼다. 1코인 = 1원이라 수량은 원으로 표기한다.
+export const STABLE = "원화 스테이블코인";
 
 export function kst(iso: string | null | undefined, withTime = true) {
   if (!iso) return "—";

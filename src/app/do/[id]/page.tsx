@@ -7,6 +7,7 @@ import { Loading } from "@/components/ui";
 import { useLedger } from "@/lib/client/ledger";
 import { doUrl } from "@/lib/client/doLink";
 import { SERVICE, kst } from "@/lib/labels";
+import { LogoMark } from "@/components/Logo";
 
 // 트럭 기사용 D/O 화면. 화주가 보낸 링크로 로그인 없이 연다.
 // QR 안에는 이 페이지 링크가 들어 있고, 게이트는 그걸 스캔해 체인에서 상태를 확인한다.
@@ -20,7 +21,7 @@ export default function DriverDoPage() {
     <>
       <header className="dohead">
         <Link href="/" className="logo">
-          <s />
+          <LogoMark />
           {SERVICE}
         </Link>
         <span className="badge b-gray">기사용 D/O</span>

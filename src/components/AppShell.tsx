@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useLedger } from "@/lib/client/ledger";
 import type { LedgerState } from "@/lib/domain/types";
 import { SERVICE } from "@/lib/labels";
+import { LogoMark } from "@/components/Logo";
 
 type RoleKey = "shipper" | "carrier" | "gate" | "demo";
 
@@ -15,17 +16,16 @@ interface MenuItem {
   exact?: boolean;
 }
 
-// 실서비스에서는 로그인한 지갑이 곧 조직이다 (D-6). 지금은 역할별 고정 조직.
-const ROLES: Record<RoleKey, { label: string; cls: string; org: string; wallet: string; menu: MenuItem[] }> = {
+// 역할별 데모용 고정 조직.
+const ROLES: Record<RoleKey, { label: string; cls: string; org: string; menu: MenuItem[] }> = {
   shipper: {
     label: "화주",
     cls: "r-shipper",
     org: "(주)한빛정밀",
-    wallet: "7xKp…3fQa",
     menu: [
       { href: "/shipper", label: "대시보드", exact: true, dot: (s) => s.invoices.some((i) => i.status === "PENDING_APPROVAL") },
       { href: "/shipper/shipments", label: "화물" },
-      { href: "/shipper/collateral", label: "담보" },
+      { href: "/shipper/collateral", label: "한도" },
       { href: "/shipper/rules", label: "자동승인 규칙" },
       { href: "/shipper/repay", label: "상환", dot: (s) => s.invoices.some((i) => i.status === "SETTLED" || i.status === "OVERDUE") },
     ],
@@ -34,7 +34,6 @@ const ROLES: Record<RoleKey, { label: string; cls: string; org: string; wallet: 
     label: "선사",
     cls: "r-carrier",
     org: "해운라인",
-    wallet: "Hn4e…L9wd",
     menu: [
       {
         href: "/carrier",
@@ -57,7 +56,6 @@ const ROLES: Record<RoleKey, { label: string; cls: string; org: string; wallet: 
     label: "터미널 게이트",
     cls: "r-gate",
     org: "신항 3부두 게이트",
-    wallet: "Gt8m…2xVb",
     menu: [
       { href: "/gate", label: "D/O 확인", exact: true },
       { href: "/gate/history", label: "반출 기록" },
@@ -67,7 +65,6 @@ const ROLES: Record<RoleKey, { label: string; cls: string; org: string; wallet: 
     label: "데모 컨트롤",
     cls: "r-oracle",
     org: "팀 관리자 키 (데모 한정)",
-    wallet: "Adm1…n0de",
     menu: [{ href: "/demo", label: "외부 시스템 시뮬레이터", exact: true }],
   },
 };
@@ -80,7 +77,7 @@ export function AppShell({ role, children }: { role: RoleKey; children: React.Re
     <div className={`shell ${r.cls}`}>
       <header className="appbar">
         <Link href="/" className="logo">
-          <s />
+          <LogoMark />
           {SERVICE}
         </Link>
         <span className={`who ${r.cls}`}>{r.label}</span>
@@ -102,8 +99,8 @@ export function AppShell({ role, children }: { role: RoleKey; children: React.Re
             </span>
             <span className="orgname">{r.org}</span>
           </span>
-          <span className="wallet" title="연결된 지갑">
-            {r.wallet}
+          <span className="wallet" title="지갑 연결 없음. 서명은 데모 서버가 대신합니다">
+            데모 계정
           </span>
           <Link href="/" className="btn sm ghost">
             로그아웃

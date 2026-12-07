@@ -6,7 +6,7 @@ import { creditLine, matchShipper } from "@/lib/domain/engine";
 import { CONSIGNEES, SCENARIOS, TIME_PRESETS } from "@/lib/domain/seed";
 import type { Action, ContainerSize, LedgerState } from "@/lib/domain/types";
 import { useLedger } from "@/lib/client/ledger";
-import { LENDER, kst, usdc, won } from "@/lib/labels";
+import { LENDER, kst, won } from "@/lib/labels";
 
 const LANE: Record<string, [string, string]> = {
   wallet: ["지갑", "l-wallet"],
@@ -15,6 +15,7 @@ const LANE: Record<string, [string, string]> = {
   oracle: ["오라클", "l-oracle"],
   idx: ["인덱서", "l-idx"],
   inst: ["기관", "l-inst"],
+  chain: ["Solana", "l-chain"],
 };
 
 const KST = 9 * 3_600_000;
@@ -22,7 +23,7 @@ const KST = 9 * 3_600_000;
 const toLocal = (iso: string) => new Date(Date.parse(iso) + KST).toISOString().slice(0, 16);
 const fromLocal = (v: string) => new Date(Date.parse(v + ":00Z") - KST).toISOString();
 
-// S8 데모 컨트롤 = 외부 시스템 시뮬레이터.
+// 데모 컨트롤 = 외부 시스템 시뮬레이터.
 // 서비스 화면에는 없는 "밖에서 들어오는 데이터"를 출처별로 넣는다. 운영에서는 각 기관 시스템이 서명해 보낸다.
 export default function DemoPage() {
   const { state, act, busy } = useLedger();
@@ -86,12 +87,13 @@ export default function DemoPage() {
         </p>
       </div>
 
+      {state.chain && <ChainPanel state={state} />}
+
       <div className="grid2">
         <div className="col">
           <CarrierSystem state={state} />
           <PortMis state={state} />
-          <Securities state={state} />
-          <FxOracle state={state} />
+          <Lender state={state} />
           <Terminal state={state} />
           <MoneyFlow state={state} />
         </div>
@@ -106,7 +108,12 @@ export default function DemoPage() {
                 <span className="s">{kst(l.at)}</span>
                 <span className={`lane ${LANE[l.lane][1]}`}>{LANE[l.lane][0]}</span>
                 <span>
-                  {l.text} {l.ix && <span className="ix">{l.ix}</span>}
+                  {l.text} {l.ix && <span className="ix">{l.ix}</span>}{" "}
+                  {l.tx && state.chain && (
+                    <a className="ix-tx" href={`https://explorer.solana.com/tx/${l.tx}${state.chain.explorer}`} target="_blank" rel="noreferrer">
+                      {l.tx.slice(0, 8)}…
+                    </a>
+                  )}
                 </span>
               </li>
             ))}
@@ -114,6 +121,52 @@ export default function DemoPage() {
         </div>
       </div>
     </main>
+  );
+}
+
+// 체인 모드 (LEDGER=chain): 어느 클러스터·프로그램에 붙어 있는지, 지금 단계·정산 모드
+function ChainPanel({ state }: { state: LedgerState }) {
+  const { act, busy } = useLedger();
+  const c = state.chain!;
+  const transfer = c.settleMode === "TRANSFER";
+  return (
+    <div className="panel">
+      <div className="ph">
+        <h4>Solana 연결</h4>
+        <span className="badge b-chain">{c.cluster}</span>
+      </div>
+      <dl className="kv">
+        <dt>프로그램</dt>
+        <dd className="mono small">
+          <a className="ix-tx" href={`https://explorer.solana.com/address/${c.programId}${c.explorer}`} target="_blank" rel="noreferrer">
+            {c.programId}
+          </a>
+        </dd>
+        <dt>정산 모드</dt>
+        <dd>
+          {transfer ? "3단계 · 실제 이체 (D&D Pass 유동성 풀 → 선사 토큰 계정)" : "0~2단계 · 기록 (여신기관이 체인 밖에서 지급하고 서명으로 확인)"} · Config.phase {c.phase}
+        </dd>
+        {transfer && c.pool && (
+          <>
+            <dt>유동성 풀</dt>
+            <dd className="num">
+              금고 {won(c.pool.vault)} · 빌려준 원금 {won(c.pool.lent)} · 지분 {won(c.pool.shares)}
+              <span className="muted small"> · 자금은 공급자(금융기관·투자자) 것, 상환 이자도 공급자 몫. 프로토콜은 선사 수수료만</span>
+            </dd>
+          </>
+        )}
+      </dl>
+      {c.error && <p className="small" style={{ color: "var(--crit)" }}>{c.error}</p>}
+      <div className="row">
+        <button className="btn sm" disabled={busy || !transfer} onClick={() => act({ type: "chain_mode", phase: 2, settleMode: "RECORD" })}>
+          0~2단계 · 기록
+        </button>
+        <button className="btn sm" disabled={busy || transfer} onClick={() => act({ type: "chain_mode", phase: 3, settleMode: "TRANSFER" })}>
+          3단계 · 실제 이체
+        </button>
+        <span className="muted small">모든 단계가 instruction 하나에 대응합니다. 로그의 tx를 누르면 Explorer에서 확인할 수 있습니다.</span>
+      </div>
+    </div>
   );
 }
 
@@ -274,8 +327,8 @@ function PortMis({ state }: { state: LedgerState }) {
   );
 }
 
-// 증권사: 담보 평가액·질권 상태
-function Securities({ state }: { state: LedgerState }) {
+// 여신기관: 승인 한도 · 정지/재개
+function Lender({ state }: { state: LedgerState }) {
   const { act, busy } = useLedger();
   const s = state.shippers[0];
   const a = s.attestations[0];
@@ -283,11 +336,11 @@ function Securities({ state }: { state: LedgerState }) {
   const [value, setValue] = useState<number | null>(null);
   const v = value ?? a.value;
   return (
-    <Source title="증권사 · 담보 증명" who={a.attester} ops="증권사가 평가액·질권 상태를 서명해 올림 (보통 매일 평가). 우리는 자산에 접근하지 않음">
+    <Source title="여신기관 · 한도 승인" who={a.attester} ops="여신기관이 신용·담보를 심사해 승인 한도를 서명해 올림. 우리는 심사·담보에 관여하지 않음">
       <dl className="kv">
         <dt>{a.label}</dt>
         <dd>
-          평가 {won(a.value)} · {a.pledged ? "질권 설정" : "질권 해지"}
+          승인 {won(a.value)} · {a.pledged ? "유효" : "정지"}
         </dd>
         <dt>화주 한도</dt>
         <dd className="num">
@@ -296,51 +349,19 @@ function Securities({ state }: { state: LedgerState }) {
       </dl>
       <div className="row" style={{ flexWrap: "nowrap" }}>
         <div className="inp" style={{ flex: 1 }}>
-          <input aria-label="새 평가액" className="num" inputMode="numeric" value={won(v)} onChange={(e) => setValue(Number(e.target.value.replace(/\D/g, "")) || 0)} />
+          <input aria-label="새 승인 한도" className="num" inputMode="numeric" value={won(v)} onChange={(e) => setValue(Number(e.target.value.replace(/\D/g, "")) || 0)} />
           <span className="muted">원</span>
         </div>
         <button className="btn" disabled={busy || v === a.value} onClick={() => act({ type: "attest_value", attestationId: a.id, value: v }).then(() => setValue(null))}>
-          평가액 갱신
+          한도 변경
         </button>
       </div>
       <div className="row">
         <button className="btn sm ghost" disabled={busy} onClick={() => setValue(Math.round(a.value * 0.7))}>
-          30% 하락으로 채우기
+          30% 축소로 채우기
         </button>
         <button className="btn sm ghost" disabled={busy} onClick={() => act({ type: "attest_pledge", attestationId: a.id, pledged: !a.pledged })}>
-          질권 {a.pledged ? "해지" : "다시 설정"}
-        </button>
-      </div>
-    </Source>
-  );
-}
-
-// 환율 오라클: USDC 담보를 원화로 환산 (로드맵 기능)
-function FxOracle({ state }: { state: LedgerState }) {
-  const { act, busy } = useLedger();
-  const s = state.shippers[0];
-  const c = creditLine(state, s.id);
-  const fx = state.config.usdcKrw;
-  const set = (v: number) => act({ type: "set_fx", usdcKrw: v });
-  return (
-    <Source title="환율 오라클 · USDC/원" who="가격 오라클" ops="운영에서는 Pyth 같은 가격 피드나 여신기관 고시 환율을 서명해 올림. USDC 담보는 로드맵 기능">
-      <dl className="kv">
-        <dt>환율</dt>
-        <dd className="num">1 USDC = {won(fx)}원</dd>
-        <dt>잠긴 USDC</dt>
-        <dd className="num">
-          {usdc(s.stableLocked)} USDC ≈ {won(c.stableKrw)}원 → 한도 {won(c.stableValue)}
-        </dd>
-      </dl>
-      <div className="row">
-        <button className="btn sm ghost" disabled={busy} onClick={() => set(Math.round(fx * 0.9))}>
-          원화 강세 (−10%)
-        </button>
-        <button className="btn sm ghost" disabled={busy} onClick={() => set(Math.round(fx * 1.1))}>
-          원화 약세 (+10%)
-        </button>
-        <button className="btn sm ghost" disabled={busy || fx === 1500} onClick={() => set(1500)}>
-          1,500원으로
+          한도 {a.pledged ? "정지" : "재개"}
         </button>
       </div>
     </Source>

@@ -41,7 +41,7 @@ function kstDays(from: string, to: string) {
   return Math.max(0, b - a);
 }
 
-// draw별 일할 합산 (명세 D-10)
+// draw별 일할 합산
 export function interestAt(state: LedgerState, inv: Invoice, at = state.now) {
   const raw = inv.draws.reduce(
     (a, d) => a + (d.amount * state.config.aprBps * kstDays(d.at, at)) / 10_000 / 365,
@@ -53,15 +53,12 @@ export function interestAt(state: LedgerState, inv: Invoice, at = state.now) {
 const isOpenLoan = (inv: Invoice) =>
   ["DO_ISSUED", "RELEASED", "SETTLED", "OVERDUE"].includes(inv.status);
 
-export const usdcToKrw = (state: LedgerState, usdc: number) => Math.round(usdc * state.config.usdcKrw);
-
 export function creditLine(state: LedgerState, shipperId: string): CreditLine {
   const s = getShipper(state, shipperId);
   const securityValue = s.attestations
     .filter((a) => a.pledged && Date.parse(a.expiresAt) > Date.parse(state.now))
     .reduce((a, x) => a + bps(x.value, state.config.ltvBps.SECURITY), 0);
-  const stableKrw = usdcToKrw(state, s.stableLocked);
-  const stableValue = bps(stableKrw, state.config.ltvBps.STABLE);
+  const stableValue = bps(s.stableLocked, state.config.ltvBps.STABLE);
   const mine = state.invoices.filter((i) => i.shipperId === shipperId);
   const reserved = mine.reduce((a, i) => a + i.reserved, 0);
   const outstanding = mine.filter(isOpenLoan).reduce((a, i) => a + principal(i), 0);
@@ -71,7 +68,6 @@ export function creditLine(state: LedgerState, shipperId: string): CreditLine {
     reserved,
     outstanding,
     available: limit - reserved - outstanding,
-    stableKrw,
     stableValue,
     securityValue,
     overdue: mine.some((i) => i.status === "OVERDUE"),
@@ -105,7 +101,6 @@ function fakeHash(input: string) {
 }
 
 const fmt = (n: number) => n.toLocaleString("ko-KR");
-const fmtU = (n: number) => `${n.toLocaleString("en-US")} USDC`;
 
 // 요율표로 예상 청구 항목 계산 (선사 시스템이 하던 계산)
 export function tariffLines(c: Carrier, containers: Container[]): ChargeLine[] {
@@ -192,8 +187,8 @@ export function apply(prev: LedgerState, action: Action): LedgerState {
       s.walletStable -= action.amount;
       s.stableLocked += action.amount;
       const after = creditLine(state, s.id).limit;
-      log("wallet", `화주가 ${fmtU(action.amount)} 잠금 서명`, "lock_stable");
-      log("prog", `락업 계정에 보관 · 환율 ${fmt(state.config.usdcKrw)}원 환산 · 한도 ${fmt(before)} → ${fmt(after)}`);
+      log("wallet", `화주가 원화 스테이블코인 ${fmt(action.amount)} 잠금 서명`, "lock_stable");
+      log("prog", `락업 계정에 보관 · 한도 ${fmt(before)} → ${fmt(after)}`);
       break;
     }
     case "unlock_stable": {
@@ -201,12 +196,12 @@ export function apply(prev: LedgerState, action: Action): LedgerState {
       if (action.amount <= 0 || action.amount > s.stableLocked) throw new DomainError("해제 수량 오류");
       const cl = creditLine(state, s.id);
       if (cl.overdue) throw new DomainError("연체 중에는 해제할 수 없음");
-      const newLimit = cl.limit - bps(usdcToKrw(state, action.amount), state.config.ltvBps.STABLE);
+      const newLimit = cl.limit - bps(action.amount, state.config.ltvBps.STABLE);
       if (newLimit < cl.reserved + cl.outstanding)
         throw new DomainError("해제하면 한도가 예약·대출 잔액보다 작아짐");
       s.stableLocked -= action.amount;
       s.walletStable += action.amount;
-      log("wallet", `화주가 ${fmtU(action.amount)} 해제 서명`, "unlock_stable");
+      log("wallet", `화주가 원화 스테이블코인 ${fmt(action.amount)} 해제 서명`, "unlock_stable");
       log("prog", `조건 확인 후 화주 지갑으로 반환 · 한도 ${fmt(cl.limit)} → ${fmt(newLimit)}`);
       break;
     }
@@ -434,29 +429,18 @@ export function apply(prev: LedgerState, action: Action): LedgerState {
     case "attest_pledge": {
       const s = state.shippers.find((x) => x.attestations.some((a) => a.id === action.attestationId));
       const a = s?.attestations.find((x) => x.id === action.attestationId);
-      if (!s || !a) throw new DomainError("담보 증명을 찾을 수 없음");
+      if (!s || !a) throw new DomainError("한도 약정을 찾을 수 없음");
       const before = creditLine(state, s.id);
       if (action.type === "attest_value") {
-        if (action.value < 0) throw new DomainError("평가액 오류");
+        if (action.value < 0) throw new DomainError("한도 금액 오류");
         a.value = action.value;
-        log("inst", `${a.attester}: ${a.label} 평가액 갱신 ${fmt(action.value)} 서명`, "attest_collateral");
+        log("inst", `${a.attester}: 승인 한도 변경 ${fmt(action.value)} 서명`, "attest_collateral");
       } else {
         a.pledged = action.pledged;
-        log("inst", `${a.attester}: ${a.label} 질권 ${action.pledged ? "설정" : "해지"} 증명 서명`, "attest_collateral");
+        log("inst", `${a.attester}: 한도 ${action.pledged ? "재개" : "정지"} 서명`, "attest_collateral");
       }
       const after = creditLine(state, s.id);
       log("prog", `한도 ${fmt(before.limit)} → ${fmt(after.limit)}${after.available < 0 ? " · 가용 한도 부족 → 새 청구서 자동 승인 멈춤" : ""}`);
-      break;
-    }
-    case "set_fx": {
-      if (!(action.usdcKrw > 0)) throw new DomainError("환율 오류");
-      const s = state.shippers[0];
-      const before = creditLine(state, s.id);
-      state.config.usdcKrw = Math.round(action.usdcKrw);
-      const after = creditLine(state, s.id);
-      log("oracle", `환율 오라클: 1 USDC = ${fmt(state.config.usdcKrw)}원 서명`, "update_fx");
-      if (s.stableLocked)
-        log("prog", `USDC 담보 재평가 · 한도 ${fmt(before.limit)} → ${fmt(after.limit)}${after.available < 0 ? " · 가용 한도 부족 → 새 청구서 자동 승인 멈춤" : ""}`);
       break;
     }
     case "container_late": {
@@ -466,6 +450,8 @@ export function apply(prev: LedgerState, action: Action): LedgerState {
       log("srv", `터미널: ${inv.bl} 빈 컨테이너 ${inv.containers.length}대 반납 ${inv.lateReturnDays}일 지연 통보 → 선사에 알림`);
       break;
     }
+    case "chain_mode":
+      break; // 체인 설정만 바꾼다 (store.ts에서 처리)
     case "advance_time":
     case "set_time": {
       const at =

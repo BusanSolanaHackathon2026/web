@@ -8,7 +8,7 @@ import { useLedger } from "@/lib/client/ledger";
 import { won } from "@/lib/labels";
 
 
-// S3 자동승인 규칙
+// 자동승인 규칙
 export default function RulesPage() {
   const { state } = useLedger();
   if (!state) return <Loading />;

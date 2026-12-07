@@ -1,4 +1,4 @@
-// 온체인 계정 구조(명세 B1)를 프론트에서 그대로 흉내 낸 타입.
+// 온체인 계정 구조를 프론트에서 그대로 흉내 낸 타입.
 // 지금은 서버 메모리(mock)가 이 상태를 들고 있고, Anchor 프로그램이 준비되면
 // 같은 모양을 인덱서/RPC에서 읽어 오도록 ledger 어댑터만 바꾼다.
 
@@ -13,17 +13,16 @@ export interface Config {
   aprBps: number; // 후불 이자 연이율
   termDays: number; // 지급일 → 만기
   graceDays: number; // 연체 유예
-  usdcKrw: number; // 환율 오라클: 1 USDC당 원화 (한도는 원화 기준이라 USDC를 환산)
 }
 
 export interface CollateralAttestation {
   id: string;
   kind: "SECURITY";
-  label: string; // 부동산 수익증권
-  attester: string; // 증명 기관
-  account: string; // 마스킹된 계좌
-  value: number; // 평가액
-  pledged: boolean; // 질권 상태
+  label: string; // 한도 상품명 (여신기관 한도대출)
+  attester: string; // 승인 기관 (여신기관)
+  account: string; // 약정 번호
+  value: number; // 승인 한도
+  pledged: boolean; // 한도 유효 여부 (false = 정지)
   expiresAt: string;
 }
 
@@ -39,9 +38,9 @@ export interface Shipper {
   id: string;
   name: string;
   bizNo: string; // 적하목록 수하인과 매칭하는 키
-  walletStable: number; // 지갑의 USDC (잠기지 않은 것, USDC 단위)
+  walletStable: number; // 지갑의 원화 스테이블코인 (잠기지 않은 것, 1코인 = 1원)
   walletKrw: number; // 상환용 원화 토큰
-  stableLocked: number; // StableLock (USDC 단위)
+  stableLocked: number; // StableLock (원)
   attestations: CollateralAttestation[];
   rule: AutoRule | null;
 }
@@ -158,7 +157,7 @@ export interface DeliveryOrder {
   pdfHash: string;
 }
 
-export type LogLane = "wallet" | "prog" | "srv" | "oracle" | "idx" | "inst";
+export type LogLane = "wallet" | "prog" | "srv" | "oracle" | "idx" | "inst" | "chain";
 
 export interface LogEntry {
   seq: number;
@@ -166,6 +165,7 @@ export interface LogEntry {
   lane: LogLane;
   text: string;
   ix?: string;
+  tx?: string; // 체인 모드: 트랜잭션 서명 (Explorer 링크)
 }
 
 export interface LedgerState {
@@ -182,6 +182,17 @@ export interface LedgerState {
   lenderRepaid: number;
   platformFees: number;
   log: LogEntry[];
+  chain?: ChainInfo; // 체인 모드일 때만
+}
+
+export interface ChainInfo {
+  cluster: string; // localnet | devnet
+  programId: string;
+  explorer: string; // tx 서명 뒤에 붙일 Explorer 쿼리 (?cluster=…)
+  settleMode: "RECORD" | "TRANSFER";
+  phase: number;
+  pool?: { vault: number; lent: number; shares: number }; // 3단계 유동성 풀: 금고 잔액, 빌려준 원금, 지분 총량
+  error?: string; // 마지막 동기화 문제
 }
 
 export interface CreditLine {
@@ -189,8 +200,7 @@ export interface CreditLine {
   reserved: number;
   outstanding: number;
   available: number;
-  stableKrw: number; // 잠긴 USDC × 환율 (인정비율 적용 전)
-  stableValue: number; // 원화 환산 × 인정비율
+  stableValue: number; // 잠긴 원화 스테이블코인 × 인정비율
   securityValue: number;
   overdue: boolean;
 }
@@ -212,11 +222,11 @@ export type Action =
   // 외부 시스템 이벤트 (데모 컨트롤. 운영에서는 각 기관 시스템이 서명해 보냄)
   | { type: "manifest_add"; entry: ManifestEntry } // 선사 시스템
   | { type: "manifest_eta"; bl: string; eta: string } // 선사 시스템
-  | { type: "attest_value"; attestationId: string; value: number } // 증권사
-  | { type: "attest_pledge"; attestationId: string; pledged: boolean } // 증권사
+  | { type: "attest_value"; attestationId: string; value: number } // 여신기관 한도 변경
+  | { type: "attest_pledge"; attestationId: string; pledged: boolean } // 여신기관 한도 정지·재개
   | { type: "container_late"; invoiceId: string; days: number } // 터미널
-  | { type: "set_fx"; usdcKrw: number } // 환율 오라클
   | { type: "batch"; actions: Action[] } // 시나리오 점프
+  | { type: "chain_mode"; phase: number; settleMode: "RECORD" | "TRANSFER" } // 체인 모드 전용 (단계·정산 모드)
   | { type: "advance_time"; hours: number }
   | { type: "set_time"; at: string }
   | { type: "reset" };

@@ -3,12 +3,27 @@
 import Link from "next/link";
 import { creditLine } from "@/lib/domain/engine";
 import type { Invoice, LedgerState } from "@/lib/domain/types";
-import { STATUS, kst, won } from "@/lib/labels";
+import { STABLE, STATUS, kst, won } from "@/lib/labels";
 
 export const SHIPPER_ID = "hanbit";
 
 export function Loading() {
   return <div className="empty">원장 상태를 불러오는 중…</div>;
+}
+
+// 원화 스테이블코인 토큰 표시. 티커가 아직 없어서 티커 대신 토큰 아이콘·체인·페그로 "코인"임을 보여 준다.
+export function StableToken() {
+  return (
+    <span className="token">
+      <span className="token-ico" aria-hidden>
+        ₩
+      </span>
+      <span>
+        <b>{STABLE}</b>
+        <small>Solana SPL 토큰 · 1개 = 1원 · 발행사 미정</small>
+      </span>
+    </span>
+  );
 }
 
 export function PageHead({ title, desc, children }: { title: string; desc?: string; children?: React.ReactNode }) {
@@ -36,7 +51,7 @@ export function CreditGauge({ state }: { state: LedgerState }) {
       <div className="ph">
         <h4>가용 한도</h4>
         <Link className="btn sm ghost" href="/shipper/collateral">
-          담보 관리
+          한도 보기
         </Link>
       </div>
       <div className="row" style={{ alignItems: "baseline", gap: 8 }}>

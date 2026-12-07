@@ -4,9 +4,9 @@ import Link from "next/link";
 import { CreditGauge, Loading, MiniProgress, SHIPPER_ID, StatusBadge, PageHead } from "@/components/ui";
 import { creditLine, invoiceTotal, principal, ruleCheck } from "@/lib/domain/engine";
 import { useLedger } from "@/lib/client/ledger";
-import { kst, usdc, won } from "@/lib/labels";
+import { STABLE, kst, won } from "@/lib/labels";
 
-// S1 화주 대시보드
+// 화주 대시보드
 export default function ShipperDashboard() {
   const { state, act, busy } = useLedger();
   if (!state) return <Loading />;
@@ -121,7 +121,7 @@ export default function ShipperDashboard() {
           <div className="col">
             <div className="panel">
               <div className="ph">
-                <h4>담보 현황</h4>
+                <h4>한도 현황</h4>
               </div>
               <div className="stack">
                 {s.attestations.map((a) => (
@@ -129,20 +129,20 @@ export default function ShipperDashboard() {
                     <div className="grow">
                       <b>{a.label}</b>
                       <div className="muted small">
-                        {a.attester} 계좌 · 질권 설정됨 · 인정 {state.config.ltvBps.SECURITY / 100}%
+                        {a.attester} 승인 · {a.pledged ? "한도 유효" : "한도 정지"}
                       </div>
                     </div>
                     <div style={{ textAlign: "right" }}>
                       <div className="num">{won(c.securityValue)}</div>
-                      <span className="badge b-ok">담보 확인됨</span>
+                      <span className="badge b-ok">승인됨</span>
                     </div>
                   </div>
                 ))}
                 {s.stableLocked > 0 ? (
                   <div className="item">
                     <div className="grow">
-                      <b>USDC {usdc(s.stableLocked)}</b>
-                      <div className="muted small">프로그램 락업 · 환율 {won(state.config.usdcKrw)}원 · 인정 {state.config.ltvBps.STABLE / 100}%</div>
+                      <b>{STABLE} {won(s.stableLocked)}원</b>
+                      <div className="muted small">프로그램 락업 · 인정 {state.config.ltvBps.STABLE / 100}%</div>
                     </div>
                     <div style={{ textAlign: "right" }}>
                       <div className="num">{won(c.stableValue)}</div>
@@ -152,14 +152,14 @@ export default function ShipperDashboard() {
                 ) : (
                   <Link className="item" href="/shipper/collateral">
                     <div className="grow">
-                      <b>USDC (로드맵)</b>
+                      <b>{STABLE} (로드맵)</b>
                       <div className="muted small">아직 없음 · 잠그면 한도가 늘어납니다</div>
                     </div>
                     <span className="btn sm">잠그기 →</span>
                   </Link>
                 )}
               </div>
-              <p className="muted small">담보는 각 기관이 보관합니다. 서비스는 담보를 들고 있지 않습니다.</p>
+              <p className="muted small">한도 심사와 담보 관리는 여신기관이 합니다. 서비스는 돈도 담보도 들고 있지 않습니다.</p>
             </div>
           </div>
         </div>

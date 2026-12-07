@@ -7,7 +7,7 @@ import { useLedger } from "@/lib/client/ledger";
 import { parseDoId } from "@/lib/client/doLink";
 import { kst } from "@/lib/labels";
 
-// S6 게이트: 휴대폰·단말기 우선. 운영에서는 터미널 시스템(TOS)이 같은 조회·기록을 API로 하고,
+// 게이트: 휴대폰·단말기 우선. 운영에서는 터미널 시스템(TOS)이 같은 조회·기록을 API로 하고,
 // 이 화면은 게이트 담당자의 확인·예외 처리용이다.
 export default function GatePage() {
   const { state, act, busy } = useLedger();

@@ -11,7 +11,7 @@ const DAY = 86_400_000;
 const dday = (now: string, due: string) =>
   Math.floor((Date.parse(due) + KST) / DAY) - Math.floor((Date.parse(now) + KST) / DAY);
 
-// S7 상환·연체
+// 상환·연체
 export default function RepayPage() {
   const { state, act, busy } = useLedger();
   if (!state) return <Loading />;
