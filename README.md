@@ -141,7 +141,7 @@ cd web && npm run dev:chain
 
 ### devnet에 연결
 
-`web/.env.local`(git에 올라가지 않음)에 RPC 주소를 넣고 `npm run dev:chain`으로 띄웁니다.
+`web/.env.local`(git에 올라가지 않음)에 RPC 주소를 넣고 `npm run dev:chain`으로 띄웁니다. 쓸 수 있는 환경변수는 [.env.example](.env.example)에 있습니다.
 
 ```bash
 DDPASS_RPC=https://devnet.helius-rpc.com/?api-key=...   # 주소에 "devnet"이 있어야 devnet으로 인식

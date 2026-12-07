@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import { IBM_Plex_Mono, Space_Grotesk } from "next/font/google";
 import { Suspense } from "react";
 import { Toaster } from "@/components/Toaster";
+import { DemoGuide } from "@/components/DemoGuide";
 import { LedgerProvider } from "@/lib/client/ledger";
 import "./globals.css";
 
@@ -40,6 +41,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <LedgerProvider>
             {children}
             <Toaster />
+            <DemoGuide />
           </LedgerProvider>
         </Suspense>
       </body>
